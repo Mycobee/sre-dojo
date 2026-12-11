@@ -22,7 +22,7 @@ function reset() {
           {{ name }}
         </button>
       </nav>
-      <input v-model.trim="apiKey" type="password" autocomplete="off" placeholder="Anthropic API key (sk-ant-...)"
+      <input v-model.trim="apiKey" type="password" autocomplete="off" placeholder="Own API key (optional)"
         aria-label="Anthropic API key" class="ml-auto w-64 rounded-md border border-stone-300 px-2 py-1 text-xs" />
       <button v-if="apiKey" class="text-xs text-slate-400 hover:text-slate-700" @click="apiKey = ''">Forget key</button>
       <button class="text-xs text-slate-400 hover:text-slate-700" @click="reset">Reset progress</button>

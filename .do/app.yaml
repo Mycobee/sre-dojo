@@ -1,0 +1,17 @@
+name: sre-dojo
+services:
+  - name: web
+    github:
+      repo: Mycobee/sre-dojo
+      branch: main
+      deploy_on_push: true
+    build_command: yarn build
+    run_command: yarn start
+    http_port: 8080
+    # One instance: the rate limiter lives in memory.
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    envs:
+      - key: ANTHROPIC_API_KEY
+        scope: RUN_TIME
+        type: SECRET

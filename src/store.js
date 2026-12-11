@@ -21,17 +21,20 @@ export const apiKey = ref(localStorage.getItem("sre-dojo-key") || "");
 watch(apiKey, (k) => (k ? localStorage.setItem("sre-dojo-key", k) : localStorage.removeItem("sre-dojo-key")));
 
 export async function claude(system, messages) {
-  if (!apiKey.value) throw new Error("Add your Anthropic API key in the header first.");
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-api-key": apiKey.value,
-      "anthropic-version": "2023-06-01",
-      "anthropic-dangerous-direct-browser-access": "true",
-    },
-    body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 2000, system, messages }),
-  });
+  const body = JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 2000, system, messages });
+  // With their own key a user talks to Anthropic directly; otherwise the server adds the shared key.
+  const r = apiKey.value
+    ? await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": apiKey.value,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true",
+        },
+        body,
+      })
+    : await fetch("/api/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body });
   if (!r.ok) throw new Error(`Claude request failed (${r.status}): ${(await r.text()).slice(0, 200)}`);
   const data = await r.json();
   return data.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
