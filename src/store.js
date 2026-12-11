@@ -1,4 +1,4 @@
-import { reactive, watch } from "vue";
+import { reactive, ref, watch } from "vue";
 import text from "../curriculum.md?raw";
 import { parseCurriculum, TIERS } from "./curriculum.js";
 
@@ -16,10 +16,20 @@ export function concept(id) {
   return { id, name: CURRICULUM[d].tiers[t][i], domain: CURRICULUM[d].name, tier: TIERS[t] };
 }
 
+// Kept apart from progress so "Reset progress" and progress exports never touch it.
+export const apiKey = ref(localStorage.getItem("sre-dojo-key") || "");
+watch(apiKey, (k) => (k ? localStorage.setItem("sre-dojo-key", k) : localStorage.removeItem("sre-dojo-key")));
+
 export async function claude(system, messages) {
-  const r = await fetch("/api/messages", {
+  if (!apiKey.value) throw new Error("Add your Anthropic API key in the header first.");
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey.value,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true",
+    },
     body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 2000, system, messages }),
   });
   if (!r.ok) throw new Error(`Claude request failed (${r.status}): ${(await r.text()).slice(0, 200)}`);

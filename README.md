@@ -9,12 +9,15 @@ A local practice tool for site reliability engineering.
 ## Run it
 
 ```
-cp .env.example .env   # add your ANTHROPIC_API_KEY
 yarn install
 yarn dev               # opens http://localhost:5173
 ```
 
-The Vite dev server proxies `/api/messages` to Anthropic and adds the key server-side, so the key never reaches the browser. Progress is saved in `localStorage`.
+Paste your Anthropic API key into the header. It's kept in this browser's `localStorage` and sent only to `api.anthropic.com`, straight from the browser; there is no backend. A Content-Security-Policy blocks requests to any other origin. "Forget key" removes it. Progress is also saved in `localStorage`.
+
+## Host it
+
+`yarn build` writes a static site to `dist/`. Serve it from any static host (GitHub Pages, Netlify, Cloudflare Pages). Each visitor brings their own key.
 
 `yarn test` checks the curriculum parser.
 
