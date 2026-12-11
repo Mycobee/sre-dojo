@@ -5,4 +5,5 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   base: "./",
   plugins: [vue(), tailwindcss()],
+  server: { proxy: { "/api": "http://localhost:8080" } },
 });

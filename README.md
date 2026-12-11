@@ -9,15 +9,20 @@ A local practice tool for site reliability engineering.
 ## Run it
 
 ```
+cp .env.example .env   # the shared ANTHROPIC_API_KEY
 yarn install
-yarn dev               # opens http://localhost:5173
+yarn build && yarn start   # http://localhost:8080
 ```
 
-Paste your Anthropic API key into the header. It's kept in this browser's `localStorage` and sent only to `api.anthropic.com`, straight from the browser; there is no backend. A Content-Security-Policy blocks requests to any other origin. "Forget key" removes it. Progress is also saved in `localStorage`.
+For live reload, keep `yarn start` running and run `yarn dev` alongside it; Vite proxies `/api` to the server.
 
-## Host it
+`server.js` serves `dist/` and forwards `/api/messages` to Anthropic with the shared key, which never reaches the browser. It fixes the model and `max_tokens` and rate-limits each IP to 40 requests per 10 minutes. Anyone can still spend up to that rate, so put the key in its own Anthropic Console workspace with a monthly spend limit.
 
-`yarn build` writes a static site to `dist/`. Serve it from any static host (GitHub Pages, Netlify, Cloudflare Pages). Each visitor brings their own key.
+Users can paste their own key in the header instead. It's kept in their `localStorage` and sent straight to `api.anthropic.com`, skipping the server. Progress is also saved in `localStorage`.
+
+## Deploy
+
+`.do/app.yaml` is a DigitalOcean App Platform spec that builds and deploys on every push to `main`. Connect GitHub to DigitalOcean, create the app from the spec (`doctl apps create --spec .do/app.yaml`, or upload it in the console), then set `ANTHROPIC_API_KEY` as an encrypted env var in the app's settings.
 
 `yarn test` checks the curriculum parser.
 
